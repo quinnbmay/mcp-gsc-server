@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+  mcp-gsc:
+    build: .
+    container_name: mcp-gsc-server
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      - NODE_ENV=production
+      - MCP_SERVER_PORT=8080
+      - PYTHONPATH=/app
+    env_file:
+      - .env.production
+    volumes:
+      - /home/maymarketing/data/mcp-gsc:/app/data
+      - /home/maymarketing/logs/mcp-gsc:/app/logs
+      - /home/maymarketing/data/mcp-gsc/credentials:/app/credentials:ro
+    networks:
+      - nas-network
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.mcp-gsc.rule=Host(`mcp-gsc.nas.tail7fcb21.ts.net`)"
+      - "traefik.http.routers.mcp-gsc.tls=true"
+      - "traefik.http.services.mcp-gsc.loadbalancer.server.port=8080"
+      - "traefik.docker.network=nas-network"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import sys; sys.exit(0)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+networks:
+  nas-network:
+    external: true
